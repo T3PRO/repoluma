@@ -1,0 +1,12 @@
+Release notes
+=============
+
+Version 2
+---------
+
+Fixed things.
+
+Version 1
+---------
+
+First.

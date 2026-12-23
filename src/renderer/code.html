@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-theme="arc" data-mode="dark" data-fx="full" data-labels="always">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; frame-src 'self'">
+  <title>RepoLuma</title>
+  <link rel="stylesheet" href="../../bundle/code.css">
+</head>
+<body class="code-window">
+  <div id="bg" aria-hidden="true"></div>
+
+  <header id="topbar">
+    <div class="brand" title="RepoLuma">
+      <span class="reactor" aria-hidden="true">
+        <svg class="rx-ticks fx-spin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg>
+        <svg class="rx-seg fx-spin-rev" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13"/></svg>
+        <img class="rx-mark on-dark" src="brand/mark-dark.png" alt="" draggable="false">
+        <img class="rx-mark on-light" src="brand/mark-light.png" alt="" draggable="false">
+      </span>
+      <span class="brand-text"><b class="wordmark" role="img" aria-label="RepoLuma" style="-webkit-mask-image:url(brand/wordmark.png);mask-image:url(brand/wordmark.png)"></b><small>REPOSITORIES · DOCUMENTS · DATA MODELS</small></span>
+    </div>
+    <div id="file-chip"><span id="file-name"></span><span id="repo-ref" hidden></span><span id="stale" hidden></span></div>
+    <span class="spacer"></span>
+    <span id="analyzing" hidden><i class="spinner"></i><span id="analyzing-text">ANALYZING</span></span>
+    <span id="sys" title="System status"><i class="led"></i><span id="sys-status">STANDBY</span></span>
+    <time id="clock" aria-label="Time"></time>
+    <button id="btn-ai" class="ai-chip" data-state="idle" title="AI assistant">AI</button>
+    <button id="btn-command" title="Command palette (Ctrl+K)">COMMAND <kbd>Ctrl K</kbd></button>
+    <button id="btn-sidebar" title="Show or hide the repository panel (T)" aria-pressed="false">PANEL</button>
+    <button id="btn-refresh" hidden title="Fetch the latest changes and analyze again (Ctrl+R)">REFRESH</button>
+    <button id="btn-file" title="Open files from anywhere: SQL, databases, documents, data, code (O). You can also drop them on the window.">OPEN FILE</button>
+    <button id="btn-open" class="primary" title="Analyze a folder or a Git URL (Ctrl+O)">OPEN REPO</button>
+    <button id="btn-settings" class="icon" title="Settings (Ctrl+,)" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+    </button>
+  </header>
+
+  <div id="banners"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <div id="workspace">
+  <aside id="hud" class="glass hud-frame" aria-label="Repository overview">
+    <div class="resize-grip" data-resize="sidebar" role="separator" tabindex="0" aria-label="Resize repository panel" aria-orientation="vertical"><span class="grip-handle"></span></div>
+    <div class="hud-content" id="code-hud"></div>
+    <div class="hud-content" id="models-hud" hidden></div>
+  </aside>
+  <main id="stage">
+    <div id="graph-toolbar" aria-label="View controls">
+      <div id="view-switch" role="radiogroup" aria-label="View">
+        <button role="radio" data-view="map" aria-checked="true" title="Folder map (1)">MAP</button>
+        <button role="radio" data-view="skills" aria-checked="false" title="Skill tree of modules (2)"><span class="long">SKILL TREE</span><span class="short">SKY</span></button>
+        <button role="radio" data-view="city" aria-checked="false" title="3D code city (3)">CITY</button>
+        <button role="radio" data-view="timeline" aria-checked="false" title="History, branches and versions (4)"><span class="long">TIMELINE</span><span class="short">TIME</span></button>
+        <button role="radio" data-view="insights" aria-checked="false" title="Insights dashboard (5)"><span class="long">INSIGHTS</span><span class="short">INFO</span></button>
+        <button role="radio" data-view="docs" aria-checked="false" title="Documents, data and code files, analyzed in tabs (6)">DOCS<b class="vcount" id="docs-count"></b></button>
+        <button role="radio" data-view="models" aria-checked="false" title="Data models: SQL files, databases and DB models (Django, SQLAlchemy), with every field and relation (7)">MODELS<b class="vcount" id="models-count"></b></button>
+      </div>
+      <label class="graph-only" title="What the colours and brightness show"><span class="lbl">COLOR</span> <select id="color-select"></select></label>
+      <label class="graph-only" title="How many folder levels to show"><span class="lbl">DETAIL</span> <select id="detail-select"><option value="1">Top level</option><option value="2" selected>2 levels</option><option value="3">3 levels</option><option value="6">All levels</option></select></label>
+      <label class="check graph-only" title="Show files that keep changing together with the selected one"><input type="checkbox" id="related-toggle"> <span class="lbl">COUPLING</span></label>
+      <details id="export-menu">
+        <summary class="btn" title="Export">EXPORT</summary>
+        <div class="menu">
+          <button id="btn-export" title="Download the visible map or sky as SVG">Graph image (SVG)</button>
+          <button id="btn-export-md" title="Save health, change risk, coupling, versions and people as Markdown">Repository report (.md)</button>
+        </div>
+      </details>
+    </div>
+    <div id="branch-bar"><button id="btn-back" hidden>◂ OVERVIEW</button><span id="branch-name">Repository</span><span id="lens-legend" aria-label="Colour legend"></span><span class="spacer"></span><span id="graph-count"></span></div>
+    <div id="graph"></div>
+    <div id="timeline" class="pane" hidden></div>
+    <div id="insights" class="pane" hidden></div>
+    <div id="docs" class="pane" hidden></div>
+    <div id="models" class="pane" hidden></div>
+    <div id="graph-footer"><span id="view-hint"></span><span class="spacer"></span><span id="highlight-chip" hidden></span><button id="btn-zoom-out" aria-label="Zoom out">−</button><span id="zoom-value">100%</span><button id="btn-zoom-in" aria-label="Zoom in">+</button><button id="btn-fit" title="Fit the view (R)">FIT</button><button id="btn-focus" title="Hide panels for a larger view (F)" aria-pressed="false">FOCUS</button></div>
+  </main>
+  <aside id="panel" class="glass hud-frame" aria-label="Details" inert>
+    <div class="resize-grip" data-resize="reader" role="separator" tabindex="0" aria-label="Resize details panel. Drag left to widen." aria-orientation="vertical"><span class="grip-handle"></span></div>
+    <div id="panel-content"></div>
+  </aside>
+  </div>
+
+  <div id="empty">
+    <span class="reactor big" aria-hidden="true">
+      <svg class="rx-ticks fx-spin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg>
+      <svg class="rx-seg fx-spin-rev" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13"/></svg>
+      <img class="rx-mark on-dark" src="brand/mark-dark.png" alt="" draggable="false">
+      <img class="rx-mark on-light" src="brand/mark-light.png" alt="" draggable="false">
+    </span>
+    <h1 class="wordmark big" aria-label="RepoLuma" style="-webkit-mask-image:url(brand/wordmark.png);mask-image:url(brand/wordmark.png)">RepoLuma</h1>
+    <p class="empty-sub">A FOLDER, A GIT URL, OR ANY FILE</p>
+    <form id="source-form" autocomplete="off">
+      <input id="source-input" type="text" spellcheck="false" placeholder="https://github.com/owner/repo  ·  ~/projects/app  ·  ~/schema.sql" aria-label="Git URL, folder path or file path">
+      <button type="submit" class="primary">ANALYZE</button>
+      <button type="button" id="btn-folder">CHOOSE FOLDER</button>
+      <button type="button" id="btn-back-open" hidden title="Back to what is open (Esc)">BACK</button>
+    </form>
+    <div id="start-drop" class="start-drop">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v24M14 21l10 10 10-10M8 34v8h32v-8"/></svg>
+      <div>
+        <b id="start-drop-title">DROP FILES HERE</b>
+        <p>SQL, databases, Python models <i>→</i> tables and relations</p>
+        <p>PDF, Word, Excel, CSV, Markdown, JSON, YAML, code <i>→</i> a map in a tab</p>
+      </div>
+      <button type="button" id="btn-files-start" class="primary" title="Choose one or more files from anywhere">OPEN FILE</button>
+    </div>
+    <p class="empty-note">Files are read on this computer. Remote repositories are downloaded once into a private cache and updated when you open them again.</p>
+    <div class="start-lists"><div id="recent"></div><div id="recent-docs"></div></div>
+  </div>
+
+  <div id="loader" hidden aria-live="polite"></div>
+  <div id="boot" hidden aria-hidden="true"></div>
+  <div id="palette" class="modal" hidden></div>
+  <div id="settings" class="modal" hidden></div>
+  <div id="tooltip" hidden></div>
+  <script type="module" src="../../bundle/code.js"></script>
+</body>
+</html>

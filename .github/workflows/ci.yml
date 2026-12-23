@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install Electron system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-0 libnss3 libasound2
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Build Linux packages
+        run: npx --no-install electron-builder --linux AppImage deb --x64 --publish never
+      - name: Verify package files
+        run: |
+          test -s dist/RepoLuma.AppImage
+          test "$(dpkg-deb --field dist/repoluma_*_amd64.deb Architecture)" = amd64

@@ -1,0 +1,21 @@
+#!/bin/sh
+# A stand-in for Claude Code in RepoLuma's smoke checks. It answers like `claude -p --output-format json`, without any AI:
+# an analysis with one question per section, a connection check, or a short brief.
+case "$1" in
+  --version) echo "9.9.9 (Claude Code)"; exit 0;;
+  --help) echo "  --effort <level>  Effort level for the session (low, medium, high)"; exit 0;;
+  auth) echo '{"loggedIn": true, "email": "smoke@example.com"}'; exit 0;;
+esac
+schema=""; prev=""
+for a in "$@"; do [ "$prev" = "--json-schema" ] && schema="$a"; prev="$a"; done
+input=$(cat)
+sleep 0.4
+case "$schema" in
+  *'"nodes"'*)
+    nodes=$(printf '%s\n' "$input" | grep -o '<node id="[^"]*"' | sed 's/^<node id="//; s/"$//' | while read -r id; do
+      printf '{"id":"%s","summary":"Stand-in summary for %s.","status":"open","questions":[{"text":"Stand-in question for %s?","why":"From the smoke check.","kind":"gap"}]},' "$id" "$id" "$id"
+    done)
+    printf '{"is_error":false,"result":"","structured_output":{"nodes":[%s],"links":[]}}\n' "${nodes%,}";;
+  *'"ok"'*) printf '{"is_error":false,"result":"","structured_output":{"ok":true,"model":"stand-in"}}\n';;
+  *) printf '{"is_error":false,"result":"## Purpose\\nStand-in brief from the smoke check.\\n\\n## Watch out\\nNothing stands out."}\n';;
+esac

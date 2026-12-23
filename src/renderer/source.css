@@ -1,0 +1,28 @@
+/* Numbered source lines with syntax colours: the file inspector, diffs and blame of a workspace window, and the
+   reader of a document page that shows a code or data file. */
+.src { font: 400 calc(var(--fs-read) * .8)/1.6 var(--font-code); background: var(--code-bg); border: 1px solid var(--line); overflow-x: auto; padding: 6px 0; tab-size: 4; }
+.sl { display: grid; grid-template-columns: 48px max-content; min-width: 100%; }
+.sl:hover { background: rgba(var(--accent-rgb), .05); }
+.ln { padding-right: 12px; text-align: right; color: var(--dim); user-select: none; font-size: .9em; }
+.sl code, .dl code { white-space: pre; padding-right: 16px; color: var(--ink); }
+.sl.flash { animation: line-flash 2.2s ease-out; background: color-mix(in srgb, var(--gold) 14%, transparent); }
+@keyframes line-flash { 0%, 30% { background: color-mix(in srgb, var(--gold) 45%, transparent); } }
+/* A line that stands for a section inside this one: a click opens it. */
+button.sl { justify-content: start; gap: 0; width: 100%; padding: 0; border: 0; background: rgba(var(--accent-rgb), .04); box-shadow: none; font: inherit; letter-spacing: 0; text-align: left; text-transform: none; cursor: pointer; }
+button.sl:hover { background: rgba(var(--accent-rgb), .12); box-shadow: inset 2px 0 0 var(--accent); }
+.sl em { font-style: normal; color: var(--accent); }
+.src-more { display: flex; align-items: center; gap: 10px; margin: 8px 0; color: var(--muted); font-size: calc(var(--fs) * .8); }
+.src-more button { padding: 6px 11px; font-size: 10px; }
+
+/* Syntax colours that follow the theme */
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type { color: var(--hl-keyword); }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute, .hljs-template-tag { color: var(--hl-string); }
+.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet { color: var(--hl-number); }
+.hljs-comment, .hljs-quote, .hljs-deletion { color: var(--hl-comment); font-style: italic; }
+.hljs-title, .hljs-section, .hljs-function .hljs-title, .hljs-title.function_ { color: var(--hl-title); }
+.hljs-title.class_, .hljs-class .hljs-title { color: var(--hl-class); }
+.hljs-variable, .hljs-template-variable, .hljs-params { color: var(--hl-var); }
+.hljs-meta, .hljs-meta .hljs-keyword, .hljs-doctag { color: var(--hl-meta); }
+.hljs-tag, .hljs-name, .hljs-selector-id, .hljs-selector-class { color: var(--hl-tag); }
+.hljs-attr, .hljs-property { color: var(--hl-attr); }
+.hljs-emphasis { font-style: italic; } .hljs-strong { font-weight: 700; }

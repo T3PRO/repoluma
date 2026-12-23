@@ -1,0 +1,10 @@
+node_modules/
+bundle/
+dist/
+/.superpowers/
+/docs/superpowers/
+/preview-skill-tree.png
+/.env*
+/.npmrc
+*.AppImage
+*.deb

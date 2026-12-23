@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="arc" data-mode="dark" data-fx="full" data-labels="always">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:">
+  <title>RepoLuma</title>
+  <link rel="stylesheet" href="../../bundle/renderer.css">
+</head>
+<body>
+  <div id="bg" aria-hidden="true"></div>
+
+  <header id="topbar">
+    <div class="brand" title="RepoLuma">
+      <span class="reactor" aria-hidden="true">
+        <svg class="rx-ticks fx-spin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg>
+        <svg class="rx-seg fx-spin-rev" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13"/></svg>
+        <img class="rx-mark on-dark" src="brand/mark-dark.png" alt="" draggable="false">
+        <img class="rx-mark on-light" src="brand/mark-light.png" alt="" draggable="false">
+      </span>
+      <span class="brand-text"><b class="wordmark" role="img" aria-label="RepoLuma" style="-webkit-mask-image:url(brand/wordmark.png);mask-image:url(brand/wordmark.png)"></b><small>HOLOGRAPHIC DOCUMENT INTERFACE</small></span>
+    </div>
+    <div id="file-chip"><span id="file-format" hidden></span><span id="file-name"></span><span id="stale" hidden>DOC CHANGED SINCE ANALYSIS</span></div>
+    <span class="spacer"></span>
+    <span id="loading" hidden><i class="spinner"></i><span id="loading-text">READING</span></span>
+    <span id="analyzing" hidden><i class="spinner"></i><span id="analyzing-text">ANALYZING</span> <b id="elapsed">0</b>s<button id="btn-stop" class="mini" title="Stop the analysis">STOP</button></span>
+    <span id="sys" title="System status"><i class="led"></i><span id="sys-status">STANDBY</span></span>
+    <time id="clock" aria-label="Time"></time>
+    <button id="btn-ai" class="ai-chip" data-state="idle" title="AI assistant">AI</button>
+    <button id="btn-command" title="Command palette (Ctrl+K)">COMMAND <kbd>Ctrl K</kbd></button>
+    <button id="btn-sidebar" title="Show or hide the topics panel (T)" aria-pressed="false">TOPICS</button>
+    <button id="btn-reanalyze" hidden title="Analyze with the AI tool chosen in Settings (Ctrl+Shift+A)">ANALYZE</button>
+    <button id="btn-detach" hidden title="Move this document into its own window">DETACH ⧉</button>
+    <button id="btn-dock" hidden title="Put this document back into its repository window as a tab">DOCK ⇲</button>
+    <button id="btn-code" title="Analyze a repository: a folder or any Git URL (Ctrl+Shift+O)">REPOSITORY</button>
+    <button id="btn-open" class="primary" title="Open a file: document, SQL, data or code (Ctrl+O)">OPEN FILE</button>
+    <button id="btn-settings" class="icon" title="Settings (Ctrl+,)" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+    </button>
+  </header>
+
+  <div id="banners"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <div id="workspace">
+  <aside id="hud" class="glass hud-frame" aria-label="Document topics and progress">
+    <div class="resize-grip" data-resize="sidebar" role="separator" tabindex="0" aria-label="Resize topics panel" aria-orientation="vertical"><span class="grip-handle"></span></div>
+    <div class="hud-content">
+    <h3>DOCUMENT</h3>
+    <div id="doc-title"></div>
+    <div id="doc-meta"></div>
+    <div id="doc-ai" hidden></div>
+    <div class="progress" role="img" aria-label="Answered questions">
+      <svg class="g-ticks fx-spin-slow" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="76"/></svg>
+      <svg class="g-main" viewBox="0 0 160 160" aria-hidden="true">
+        <circle class="g-ring" cx="80" cy="80" r="68"/>
+        <circle class="ring-bg" cx="80" cy="80" r="60"/>
+        <circle class="ring-fg" id="ring-fg" cx="80" cy="80" r="60"/>
+        <circle class="g-core" cx="80" cy="80" r="40"/>
+      </svg>
+      <svg class="g-seg fx-spin-rev" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="49"/></svg>
+      <div class="ring-label"><b id="ring-pct">0%</b><small id="ring-count">0 / 0 ANSWERED</small></div>
+    </div>
+    <ul id="counts"></ul>
+    <div id="doc-facts"></div>
+    <div class="search-box"><input id="search" type="search" aria-label="Search section titles and content" placeholder="SEARCH SECTIONS   /" autocomplete="off" spellcheck="false"></div>
+    <ul id="results"></ul>
+    <h3 id="topics-title">TOPICS</h3>
+    <button id="btn-overview" class="link">Entire document</button>
+    <ul id="legend"></ul>
+    <button id="orphans" class="link" hidden></button>
+    </div>
+  </aside>
+  <main id="stage">
+    <div id="graph-toolbar" aria-label="Graph controls">
+      <div id="view-switch" role="radiogroup" aria-label="View">
+        <button role="radio" data-view="map" aria-checked="true" title="Document map (1)">MAP</button>
+        <button role="radio" data-view="skills" aria-checked="false" title="Skill tree (2)"><span class="long">SKILL TREE</span><span class="short">SKY</span></button>
+        <button role="radio" data-view="3d" aria-checked="false" title="3D explorer (3)">3D</button>
+      </div>
+      <label title="How many levels to show"><span class="lbl">DETAIL</span> <select id="detail-select"><option value="1">Topics</option><option value="2" selected>2 levels</option><option value="3">3 levels</option><option value="6">All levels</option></select></label>
+      <label class="check" title="Show links between related items for the selected one"><input type="checkbox" id="related-toggle"> <span class="lbl">RELATIONS</span></label>
+      <details id="export-menu">
+        <summary class="btn" title="Export">EXPORT</summary>
+        <div class="menu">
+          <button id="btn-export" title="Download the visible graph as SVG">Graph image (SVG)</button>
+          <button id="btn-export-md" title="Save every question, answer and review flag as Markdown">Decisions report (.md)</button>
+        </div>
+      </details>
+    </div>
+    <div id="branch-bar"><button id="btn-back" hidden>◂ OVERVIEW</button><span id="branch-name">Entire document</span><span class="spacer"></span><span id="graph-count"></span></div>
+    <div id="graph"></div>
+    <div id="graph-footer"><span id="view-hint"></span><span class="spacer"></span><button id="btn-zoom-out" aria-label="Zoom out">−</button><span id="zoom-value">100%</span><button id="btn-zoom-in" aria-label="Zoom in">+</button><button id="btn-fit" title="Fit visible graph (R)">FIT</button><button id="btn-focus" title="Hide panels for a larger graph (F)" aria-pressed="false">FOCUS</button></div>
+  </main>
+  <aside id="panel" class="glass hud-frame" aria-label="Selected item" inert>
+    <div class="resize-grip" data-resize="reader" role="separator" tabindex="0" aria-label="Resize reading panel. Drag left to widen." aria-orientation="vertical"><span class="grip-handle"></span></div>
+    <div id="panel-content"></div>
+  </aside>
+  </div>
+
+  <div id="empty">
+    <span class="reactor big" aria-hidden="true">
+      <svg class="rx-ticks fx-spin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg>
+      <svg class="rx-seg fx-spin-rev" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13"/></svg>
+      <img class="rx-mark on-dark" src="brand/mark-dark.png" alt="" draggable="false">
+      <img class="rx-mark on-light" src="brand/mark-light.png" alt="" draggable="false">
+    </span>
+    <h1 class="wordmark big" aria-label="RepoLuma" style="-webkit-mask-image:url(brand/wordmark.png);mask-image:url(brand/wordmark.png)">RepoLuma</h1>
+    <p class="empty-wait">OPENING DOCUMENT…</p>
+    <p class="empty-sub">DROP A FILE HERE · OR PRESS CTRL+O</p>
+    <p class="empty-note">Markdown, PDF, Word, Excel, CSV, text, SQL, JSON, YAML and code. Follow its structure, read one branch at a time, answer what is still open.</p>
+    <button id="btn-open-empty" class="primary">OPEN FILE</button>
+    <form id="code-form" class="code-entry" autocomplete="off">
+      <span class="code-entry-label">OR ANALYZE A REPOSITORY</span>
+      <input id="code-input" type="text" spellcheck="false" placeholder="Git URL or folder path" aria-label="Git URL or folder path to analyze">
+      <button type="submit">ANALYZE</button>
+    </form>
+    <div id="recent"></div>
+  </div>
+
+  <div id="boot" hidden aria-hidden="true"></div>
+  <div id="palette" class="modal" hidden></div>
+  <div id="settings" class="modal" hidden></div>
+  <script type="module" src="../../bundle/renderer.js"></script>
+</body>
+</html>
